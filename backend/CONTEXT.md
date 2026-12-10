@@ -1,6 +1,6 @@
 # Pizza Planet — Documento de Contexto do Projeto (Backend)
 
-> Documento vivo de especificação técnica do backend. Última atualização: 2026-09-04.
+> Documento vivo de especificação técnica do backend. Última atualização: 2026-12-10.
 
 Sistema de gerenciamento para pizzaria (cadastro de usuários/staff, categorias, produtos e pedidos de mesa). Este documento cobre **apenas o backend** (`/backend`). O repositório também contém `/frontend`, fora do escopo deste documento.
 
@@ -85,12 +85,14 @@ backend/
     ├── controllers/
     │   ├── UserController.ts
     │   ├── CategoryController.ts
-    │   └── ProductController.ts
+    │   ├── ProductController.ts
+    │   └── OrderController.ts
     │
     ├── models/
     │   ├── User.ts
     │   ├── Category.ts
-    │   └── Product.ts
+    │   ├── Product.ts
+    │   └── Order.ts
     │
     ├── middlewares/
     │   ├── isAuthenticated.ts
@@ -101,7 +103,8 @@ backend/
     ├── schemas/
     │   ├── userSchema.ts
     │   ├── categorySchema.ts
-    │   └── productSchema.ts
+    │   ├── productSchema.ts
+    │   └── orderSchema.ts
     │
     ├── errors/
     │   └── AppError.ts
@@ -110,7 +113,8 @@ backend/
     │   ├── AuthType.ts
     │   ├── UserType.ts
     │   ├── CategoryType.ts
-    │   └── ProductType.ts
+    │   ├── ProductType.ts
+    │   └── OrderType.ts
     │
     ├── prisma/
     │   └── index.ts          # Singleton do Prisma Client
@@ -358,6 +362,7 @@ Formato de resposta de sucesso (padrão atual):
 | `POST`   | `/products`             | 🔒 JWT + ADMIN | `isAuthenticated` → `isAdmin` → `upload.single("image")` → `validateSchema(createProductSchema)` | Cria produto com upload de imagem (Cloudinary). Retorna `{ id, name, price, description, banner, category_id, createdAt }`.                                                                              |
 | `DELETE` | `/products/:product_id` | 🔒 JWT + ADMIN | `isAuthenticated` → `isAdmin` → `validateSchema(disableProductSchema)`                           | **Soft delete**: não remove o registro, apenas atualiza `disabled` para `true`. Retorna `{ id, name, price, description, banner, disabled, category_id, createdAt }`.                                    |
 | `GET`    | `/category/products`    | 🔒 JWT         | `isAuthenticated` → `validateSchema(listProductsByCategorySchema)`                               | Lista todos os produtos de uma categoria (query param obrigatório `?category_id=`). Retorna `[{ id, name, price, description, banner, disabled, category_id, createdAt }]`.                              |
+| `POST`   | `/order`                | 🔒 JWT         | `isAuthenticated` → `validateSchema(createOrderSchema)`                                          | Cria pedido de mesa (nasce como rascunho: `draft = true`, `status = false`). Retorna `{ id, table, name, status, draft, createdAt }`.                                                                    |
 
 #### Detalhes por endpoint
 
@@ -422,11 +427,18 @@ Formato de resposta de sucesso (padrão atual):
 - Retorna array (possivelmente vazio) de `{ id, name, price, description, banner, disabled, category_id, createdAt }`, ordenado por `name` (asc).
 - Erros: `401 Token not provided`, `401 Invalid token`, `400` (`category_id` ausente/inválido no schema), `404 Category does not exist`.
 
+**`POST /order`**
+
+- Header: `Authorization: Bearer <token>` (qualquer usuário autenticado, `STAFF` ou `ADMIN`).
+- Body (JSON): `{ table, name }`. `table` é o número da mesa (inteiro > 0) e `name` o nome do cliente.
+- `Order.create` persiste o pedido com os defaults do schema (`draft = true`, `status = false`); não há checagem de mesa já ocupada.
+- Retorna `{ id, table, name, status, draft, createdAt }`.
+- Erros: `401 Token not provided`, `401 Invalid token`, `400` (validação de schema: `table` ausente/não inteiro/≤ 0, `name` ausente/vazio).
+
 ### 6.2 Planejados (ver `ENDPOINTS.md` — ainda não implementados)
 
 ### Pedidos
 
-- `POST /orders` — criar pedido
 - `POST /orders/add` — adicionar item ao pedido
 - `DELETE /orders/remove` — remover item do pedido
 - `GET /orders` — listar pedidos (filtro opcional por `draft`)
@@ -553,6 +565,17 @@ Todos os schemas seguem o formato `z.object({ body: z.object({ ... }) })` para c
 | ------------- | -------- | -------------------------------------------------------------- |
 | `category_id` | `string` | "The category_id query param is required and must be a string" |
 
+### 8.4 `src/schemas/orderSchema.ts`
+
+**`createOrderSchema`** (`POST /order`)
+
+| Campo   | Regras                  | Mensagem                                                                                        |
+| ------- | ----------------------- | ----------------------------------------------------------------------------------------------- |
+| `table` | `z.int()`, `positive()` | "The table field is required and must be an integer" / "The table field must be greater than 0" |
+| `name`  | `string`, `min(1)`      | "The name field is required and must be a string" / "The name field must not be empty"          |
+
+> `table` chega como número no JSON (não é multipart), então é validado direto como inteiro, sem conversão no controller. `name` é opcional no banco (`String?`), mas obrigatório na criação via API.
+
 ---
 
 ## 9. Tratamento de Erros
@@ -609,6 +632,7 @@ Pré-requisitos: Node `>=24` (para `--experimental-strip-types`), PostgreSQL rod
 - ✅ Auth completa (registro, login, `/me`, middleware admin).
 - ✅ Categoria: criação (`POST /categories`) e listagem (`GET /categories`).
 - ✅ Produto: criação com upload de imagem (`POST /products`), listagem com filtro por `disabled` (`GET /products`), listagem por categoria (`GET /category/products`) e desativação/soft delete (`DELETE /products/:product_id`).
-- ⏳ Falta: detalhe de produto individual; todo o fluxo de pedidos e itens.
+- ✅ Pedido: criação (`POST /order`).
+- ⏳ Falta: detalhe de produto individual; restante do fluxo de pedidos e itens.
 - ⏳ Sem camada de testes (`npm test` é placeholder).
 - ⏳ Controllers instanciam Models a cada método (`new User()` / `new Category()`) — candidato a refatoração para injeção/instância única.

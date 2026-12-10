@@ -16,10 +16,12 @@ import {
   disableProductSchema,
   listProductsByCategorySchema,
 } from "./schemas/productSchema.ts";
+import { createOrderSchema } from "./schemas/orderSchema.ts";
 
 import { UserController } from "./controllers/UserController.ts";
 import { CategoryController } from "./controllers/CategoryController.ts";
 import { ProductController } from "./controllers/ProductController.ts";
+import { OrderController } from "./controllers/OrderController.ts";
 
 const router = Router();
 const upload = multer(uploadConfig);
@@ -27,6 +29,7 @@ const upload = multer(uploadConfig);
 const userController = new UserController();
 const categoryController = new CategoryController();
 const productController = new ProductController();
+const orderController = new OrderController();
 
 router.post("/users", validateSchema(createUserSchema), userController.store);
 
@@ -78,6 +81,13 @@ router.delete(
   isAdmin,
   validateSchema(disableProductSchema),
   productController.destroy,
+);
+
+router.post(
+  "/orders",
+  isAuthenticated,
+  validateSchema(createOrderSchema),
+  orderController.store,
 );
 
 export { router };

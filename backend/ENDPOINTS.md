@@ -25,7 +25,7 @@
 
 ### **📋 Pedidos**
 
-- [ ] POST /orders - Criar pedido
+- [x] POST /orders - Criar pedido
 - [ ] POST /orders/add - Adicionar item ao pedido
 - [ ] DELETE /orders/remove - Remover item do pedido
 - [ ] GET /orders - Listar todos os pedidos (com filtro opcional por draft)
