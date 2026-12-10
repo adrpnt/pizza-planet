@@ -4,6 +4,19 @@ import { AppError } from "../errors/AppError.ts";
 import { type CategoryType } from "../types/CategoryType.ts";
 
 class Category {
+  async list() {
+    const categories = await prismaClient.category.findMany({
+      select: {
+        id: true,
+        name: true,
+        createdAt: true,
+      },
+      orderBy: { name: "asc" },
+    });
+
+    return categories;
+  }
+
   async get(categoryId: string) {
     const category = await prismaClient.category.findUnique({
       where: { id: categoryId },

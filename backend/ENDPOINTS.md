@@ -2,33 +2,34 @@
 
 ## **🔓 Rotas Públicas**
 
-- [ ] POST /users - Criar usuário
-- [ ] POST /session - Login (autenticação)
+- [x] POST /users - Criar usuário
+- [x] POST /session - Login (autenticação)
 
 ## **🔒 Rotas Autenticadas**
 
 ### **👤 Usuários**
 
-- [ ] GET /me - Obter dados do usuário logado
+- [x] GET /me - Obter dados do usuário logado
 
 ### **📁 Categorias**
 
-- [ ] POST /category - Criar categoria **(requer ADMIN)**
-- [ ] GET /category - Listar todas as categorias
+- [x] POST /categories - Criar categoria **(requer ADMIN)**
+- [x] GET /categories - Listar todas as categorias
 
 ### **🍕 Produtos**
 
-- [ ] POST /product - Criar produto com imagem **(requer ADMIN)**
-- [ ] DELETE /product - Deletar produto **(requer ADMIN)**
-- [ ] GET /category/product - Listar produtos por categoria
+- [x] POST /products - Criar produto com imagem **(requer ADMIN)**
+- [x] DELETE /products/:product_id - Desabilitar produto (soft delete: `disabled = true`) **(requer ADMIN)**
+- [x] GET /category/products - Listar produtos por categoria
+- [x] GET /products - Listar produtos cadastrados
 
 ### **📋 Pedidos**
 
-- [ ] POST /order - Criar pedido
-- [ ] POST /order/add - Adicionar item ao pedido
-- [ ] DELETE /order/remove - Remover item do pedido
-- [ ] GET /orders - Listar todos os pedidos (com filtro opcional por draft)
-- [ ] GET /order/detail - Obter detalhes de um pedido específico
-- [ ] PUT /order/send - Enviar pedido para produção
-- [ ] PUT /order/finish - Finalizar pedido
-- [ ] DELETE /order - Deletar pedido
+- [ ] POST /orders - Criar pedido
+- [ ] POST /orders/add - Adicionar item ao pedido
+- [ ] DELETE /orders/remove - Remover item do pedido
+- [ ] GET /orders - Listar todos os pedidos (com filtro opcional por draft)
+- [ ] GET /orders/detail - Obter detalhes de um pedido específico
+- [ ] PUT /orders/send - Enviar pedido para produção
+- [ ] PUT /orders/finish - Finalizar pedido
+- [ ] DELETE /orders - Deletar pedido
