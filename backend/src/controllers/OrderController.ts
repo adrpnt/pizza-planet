@@ -3,6 +3,15 @@ import { type Request, type Response } from "express";
 import { Order } from "../models/Order.ts";
 
 class OrderController {
+  async index(req: Request, res: Response) {
+    const draft = req.query?.draft === "true" ? true : false;
+
+    const orderModel = new Order();
+    const orders = await orderModel.list({ draft });
+
+    res.json({ message: "Orders retrieved", data: orders });
+  }
+
   async store(req: Request, res: Response) {
     const { table, name } = req.body;
 

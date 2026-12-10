@@ -16,7 +16,7 @@ import {
   disableProductSchema,
   listProductsByCategorySchema,
 } from "./schemas/productSchema.ts";
-import { createOrderSchema } from "./schemas/orderSchema.ts";
+import { createOrderSchema, listOrdersSchema } from "./schemas/orderSchema.ts";
 
 import { UserController } from "./controllers/UserController.ts";
 import { CategoryController } from "./controllers/CategoryController.ts";
@@ -81,6 +81,13 @@ router.delete(
   isAdmin,
   validateSchema(disableProductSchema),
   productController.destroy,
+);
+
+router.get(
+  "/orders",
+  isAuthenticated,
+  validateSchema(listOrdersSchema),
+  orderController.index,
 );
 
 router.post(

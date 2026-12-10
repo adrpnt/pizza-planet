@@ -28,7 +28,7 @@
 - [x] POST /orders - Criar pedido
 - [ ] POST /orders/add - Adicionar item ao pedido
 - [ ] DELETE /orders/remove - Remover item do pedido
-- [ ] GET /orders - Listar todos os pedidos (com filtro opcional por draft)
+- [x] GET /orders - Listar todos os pedidos (com filtro opcional por draft)
 - [ ] GET /orders/detail - Obter detalhes de um pedido específico
 - [ ] PUT /orders/send - Enviar pedido para produção
 - [ ] PUT /orders/finish - Finalizar pedido
