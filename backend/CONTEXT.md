@@ -19,6 +19,7 @@ Sistema de gerenciamento para pizzaria (cadastro de usuários/staff, categorias,
 - **Autenticação:** JWT (`jsonwebtoken`) + hashing de senha com `bcryptjs`.
 - **Rate limiting:** `express-rate-limit`.
 - **Upload de imagens:** `multer` (parsing multipart, `memoryStorage`) + `cloudinary` (armazenamento/CDN da imagem).
+- **Documentação da API:** OpenAPI 3.1 gerado a partir dos schemas Zod com `zod-openapi`, servido pelo `swagger-ui-express` em `/docs` (somente em desenvolvimento).
 
 ### 1.2 Fluxo de uma requisição
 
@@ -46,6 +47,7 @@ Response
 | **Errors**      | `src/errors/`                | Classe `AppError` (erro operacional com `statusCode`).                                                                                                            |
 | **Prisma**      | `src/prisma/`                | Instância única (singleton) do Prisma Client configurada com o adapter Postgres.                                                                                  |
 | **Configs**     | `src/configs/`               | Configuração de serviços/libs de infraestrutura (upload multer, SDK do Cloudinary).                                                                               |
+| **Docs**        | `src/docs/`                  | Documento OpenAPI (`openapi.ts`) e schemas Zod de resposta usados só na documentação (`responseSchemas.ts`).                                                      |
 | **Types**       | `src/types/` e `src/@types/` | Tipagens de domínio (DTOs de entrada dos Models) e augmentation do `Express.Request`.                                                                             |
 
 > **Observação:** o padrão de Model aqui não é o "Active Record" do Prisma diretamente — cada entidade tem uma classe wrapper (`class User`, `class Category`) que encapsula as chamadas ao `prismaClient` e a validação de regras (duplicidade, existência, senha, etc.).
@@ -123,6 +125,10 @@ backend/
     │   ├── multer.ts         # Opções do multer (memoryStorage, limite 4mb, fileFilter)
     │   └── cloudinary.ts     # Configuração/instância do SDK do Cloudinary
     │
+    ├── docs/
+    │   ├── openapi.ts        # Documento OpenAPI (rotas, params, bodies, respostas)
+    │   └── responseSchemas.ts # Schemas Zod das respostas, só para documentação
+    │
     └── generated/
         └── prisma/           # Prisma Client gerado (NÃO versionado, ignorado no ESLint)
 ```
@@ -157,25 +163,28 @@ Extraído de `package.json` (ranges com `^`). Node `24.17.0`.
 | `dotenv`             | `^17.4.2` | Carregamento de `.env` (`import "dotenv/config"`).              |
 | `multer`             | `^2.3.0`  | Parsing de `multipart/form-data` (upload de imagem em memória). |
 | `cloudinary`         | `^2.11.0` | SDK do Cloudinary — armazenamento/CDN das imagens de produto.   |
+| `zod-openapi`        | `^6.0.3`  | Gera o documento OpenAPI 3.1 a partir dos schemas Zod.          |
+| `swagger-ui-express` | `^5.0.1`  | Serve o Swagger UI em `/docs`.                                  |
 
 ### 3.2 DevDependencies
 
-| Pacote                   | Versão                               | Uso                                        |
-| ------------------------ | ------------------------------------ | ------------------------------------------ |
-| `prisma`                 | `^7.9.1`                             | Prisma CLI (migrate/generate).             |
-| `typescript`             | `npm:@typescript/typescript6@^6.0.2` | Compilador TS (alias para a linha 6.x).    |
-| `@typescript/native`     | `npm:typescript@^7.0.2`              | Pacote auxiliar do toolchain TS.           |
-| `typescript-eslint`      | `^8.66.0`                            | Integração ESLint + TS.                    |
-| `eslint`                 | `^10.8.0`                            | Linter.                                    |
-| `@eslint/js`             | `^10.0.1`                            | Regras JS recomendadas.                    |
-| `eslint-config-prettier` | `^10.1.8`                            | Desativa regras conflitantes com Prettier. |
-| `prettier`               | `^3.9.6`                             | Formatador.                                |
-| `@types/node`            | `^26.1.2`                            | Tipos do Node.                             |
-| `@types/express`         | `^5.0.6`                             | Tipos do Express.                          |
-| `@types/cors`            | `^2.8.19`                            | Tipos do cors.                             |
-| `@types/jsonwebtoken`    | `^9.0.10`                            | Tipos do jsonwebtoken.                     |
-| `@types/pg`              | `^8.20.0`                            | Tipos do pg.                               |
-| `@types/multer`          | `^2.2.0`                             | Tipos do multer.                           |
+| Pacote                      | Versão                               | Uso                                        |
+| --------------------------- | ------------------------------------ | ------------------------------------------ |
+| `prisma`                    | `^7.9.1`                             | Prisma CLI (migrate/generate).             |
+| `typescript`                | `npm:@typescript/typescript6@^6.0.2` | Compilador TS (alias para a linha 6.x).    |
+| `@typescript/native`        | `npm:typescript@^7.0.2`              | Pacote auxiliar do toolchain TS.           |
+| `typescript-eslint`         | `^8.66.0`                            | Integração ESLint + TS.                    |
+| `eslint`                    | `^10.8.0`                            | Linter.                                    |
+| `@eslint/js`                | `^10.0.1`                            | Regras JS recomendadas.                    |
+| `eslint-config-prettier`    | `^10.1.8`                            | Desativa regras conflitantes com Prettier. |
+| `prettier`                  | `^3.9.6`                             | Formatador.                                |
+| `@types/node`               | `^26.1.2`                            | Tipos do Node.                             |
+| `@types/express`            | `^5.0.6`                             | Tipos do Express.                          |
+| `@types/cors`               | `^2.8.19`                            | Tipos do cors.                             |
+| `@types/jsonwebtoken`       | `^9.0.10`                            | Tipos do jsonwebtoken.                     |
+| `@types/pg`                 | `^8.20.0`                            | Tipos do pg.                               |
+| `@types/multer`             | `^2.2.0`                             | Tipos do multer.                           |
+| `@types/swagger-ui-express` | `^4.1.8`                             | Tipos do swagger-ui-express.               |
 
 ### 3.3 Scripts npm
 
@@ -194,15 +203,15 @@ Extraído de `package.json` (ranges com `^`). Node `24.17.0`.
 
 ### 4.1 Variáveis de ambiente (`.env`)
 
-| Variável                | Exemplo                                                        | Uso                                                                |
-| ----------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `NODE_ENV`              | `development`                                                  | Controla exibição de stack trace nos erros.                        |
-| `PORT`                  | `3333`                                                         | Porta do servidor (fallback `3333`).                               |
-| `DATABASE_URL`          | `postgresql://user:pass@localhost:5432/pizzaria?schema=public` | String de conexão Postgres (usada pelo adapter e pelo Prisma CLI). |
-| `JWT_SECRET`            | _(hex string)_                                                 | Segredo para assinar/verificar tokens JWT.                         |
-| `CLOUDINARY_CLOUD_NAME` | _(string)_                                                     | Nome da conta/cloud no Cloudinary.                                 |
-| `CLOUDINARY_API_KEY`    | _(string)_                                                     | API key do Cloudinary.                                             |
-| `CLOUDINARY_API_SECRET` | _(string)_                                                     | API secret do Cloudinary.                                          |
+| Variável                | Exemplo                                                        | Uso                                                                                            |
+| ----------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `NODE_ENV`              | `development`                                                  | Controla exibição de stack trace nos erros e, com `development`, expõe `/docs` e `/docs.json`. |
+| `PORT`                  | `3333`                                                         | Porta do servidor (fallback `3333`).                                                           |
+| `DATABASE_URL`          | `postgresql://user:pass@localhost:5432/pizzaria?schema=public` | String de conexão Postgres (usada pelo adapter e pelo Prisma CLI).                             |
+| `JWT_SECRET`            | _(hex string)_                                                 | Segredo para assinar/verificar tokens JWT.                                                     |
+| `CLOUDINARY_CLOUD_NAME` | _(string)_                                                     | Nome da conta/cloud no Cloudinary.                                                             |
+| `CLOUDINARY_API_KEY`    | _(string)_                                                     | API key do Cloudinary.                                                                         |
+| `CLOUDINARY_API_SECRET` | _(string)_                                                     | API secret do Cloudinary.                                                                      |
 
 > `.env` está no `.gitignore`. Recomenda-se criar um `.env.example` (permitido pelo gitignore) com as chaves acima sem valores sensíveis.
 
@@ -342,6 +351,12 @@ npx prisma studio                      # UI de inspeção
 ## 6. Endpoints
 
 Base URL: `http://localhost:3333`
+
+**Documentação interativa (Swagger UI):** com `NODE_ENV=development`, acesse `http://localhost:3333/docs`. O documento OpenAPI em JSON fica em `/docs.json` (dá para importar no Insomnia ou no Postman). Para testar rotas protegidas, faça login em `POST /session` e cole o token no botão **Authorize**. Em qualquer outro `NODE_ENV`, as duas rotas não existem (404).
+
+- Body, params e query de cada rota vêm dos mesmos schemas Zod usados no `validateSchema` (`createOrderSchema.shape.body`, `orderParamsSchema.shape.params` etc.), então mudanças de validação aparecem na documentação automaticamente.
+- As respostas são descritas por schemas Zod próprios em `src/docs/responseSchemas.ts`, que **não** validam nada em runtime: ao mudar o `select` de um Model, atualize o schema de resposta correspondente.
+- **Ao criar ou alterar uma rota em `routes.ts`, registre-a também em `src/docs/openapi.ts`.**
 
 Formato de resposta de sucesso (padrão atual):
 
