@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+const orderIdParam = z.string({
+  message: "The order_id param is required and must be a string",
+});
+
 const createOrderSchema = z.object({
   body: z.object({
     table: z
@@ -21,4 +25,10 @@ const listOrdersSchema = z.object({
   }),
 });
 
-export { createOrderSchema, listOrdersSchema };
+const orderParamsSchema = z.object({
+  params: z.object({
+    order_id: orderIdParam,
+  }),
+});
+
+export { createOrderSchema, listOrdersSchema, orderParamsSchema };

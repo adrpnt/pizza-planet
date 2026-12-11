@@ -16,7 +16,11 @@ import {
   disableProductSchema,
   listProductsByCategorySchema,
 } from "./schemas/productSchema.ts";
-import { createOrderSchema, listOrdersSchema } from "./schemas/orderSchema.ts";
+import {
+  createOrderSchema,
+  listOrdersSchema,
+  orderParamsSchema,
+} from "./schemas/orderSchema.ts";
 
 import { UserController } from "./controllers/UserController.ts";
 import { CategoryController } from "./controllers/CategoryController.ts";
@@ -95,6 +99,13 @@ router.post(
   isAuthenticated,
   validateSchema(createOrderSchema),
   orderController.store,
+);
+
+router.get(
+  "/orders/:order_id",
+  isAuthenticated,
+  validateSchema(orderParamsSchema),
+  orderController.show,
 );
 
 export { router };

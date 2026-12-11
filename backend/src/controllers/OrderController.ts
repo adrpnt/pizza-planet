@@ -12,6 +12,15 @@ class OrderController {
     res.json({ message: "Orders retrieved", data: orders });
   }
 
+  async show(req: Request, res: Response) {
+    const order_id = req.params.order_id as string;
+
+    const orderModel = new Order();
+    const order = await orderModel.detail(order_id);
+
+    res.json({ message: "Order retrieved", data: order });
+  }
+
   async store(req: Request, res: Response) {
     const { table, name } = req.body;
 
