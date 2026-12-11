@@ -2,7 +2,11 @@ import prismaClient from "../prisma/index.ts";
 import { type Prisma } from "../generated/prisma/client.ts";
 
 import { AppError } from "../errors/AppError.ts";
-import { type OrderType, type OrderListType } from "../types/OrderType.ts";
+import {
+  type OrderType,
+  type OrderListType,
+  type OrderAddItemType,
+} from "../types/OrderType.ts";
 
 const orderSelect = {
   id: true,
@@ -67,6 +71,59 @@ class Order {
       },
       select: orderSelect,
     });
+
+    return order;
+  }
+
+  async addItem({ order_id, product_id, amount }: OrderAddItemType) {
+    await this.findDraftOrder(order_id);
+
+    const product = await prismaClient.product.findUnique({
+      where: { id: product_id },
+    });
+
+    if (!product) {
+      throw new AppError("Product not exists", 404);
+    }
+
+    if (product.disabled) {
+      throw new AppError("Product is disabled", 400);
+    }
+
+    const itemAlreadyExists = await prismaClient.item.findFirst({
+      where: { order_id, product_id },
+    });
+
+    if (itemAlreadyExists) {
+      const item = await prismaClient.item.update({
+        where: { id: itemAlreadyExists.id },
+        data: { amount: { increment: amount } },
+        select: itemSelect,
+      });
+
+      return item;
+    }
+
+    const item = await prismaClient.item.create({
+      data: { order_id, product_id, amount },
+      select: itemSelect,
+    });
+
+    return item;
+  }
+
+  private async findDraftOrder(orderId: string) {
+    const order = await prismaClient.order.findUnique({
+      where: { id: orderId },
+    });
+
+    if (!order) {
+      throw new AppError("Order not exists", 404);
+    }
+
+    if (!order.draft) {
+      throw new AppError("Order already sent", 400);
+    }
 
     return order;
   }

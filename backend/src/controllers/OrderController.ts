@@ -29,6 +29,16 @@ class OrderController {
 
     res.json({ message: "Order created", data: order });
   }
+
+  async addItem(req: Request, res: Response) {
+    const order_id = req.params.order_id as string;
+    const { product_id, amount } = req.body;
+
+    const orderModel = new Order();
+    const item = await orderModel.addItem({ order_id, product_id, amount });
+
+    res.json({ message: "Item added to order", data: item });
+  }
 }
 
 export { OrderController };

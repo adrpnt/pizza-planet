@@ -31,4 +31,25 @@ const orderParamsSchema = z.object({
   }),
 });
 
-export { createOrderSchema, listOrdersSchema, orderParamsSchema };
+const addItemSchema = z.object({
+  params: z.object({
+    order_id: orderIdParam,
+  }),
+  body: z.object({
+    product_id: z
+      .string({
+        message: "The product_id field is required and must be a string",
+      })
+      .min(1, { message: "The product_id field must not be empty" }),
+    amount: z
+      .int({ message: "The amount field is required and must be an integer" })
+      .positive({ message: "The amount field must be greater than 0" }),
+  }),
+});
+
+export {
+  createOrderSchema,
+  listOrdersSchema,
+  orderParamsSchema,
+  addItemSchema,
+};

@@ -6,3 +6,9 @@ export interface OrderType {
 export interface OrderListType {
   draft?: boolean;
 }
+
+export interface OrderAddItemType {
+  order_id: string;
+  product_id: string;
+  amount: number;
+}

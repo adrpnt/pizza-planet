@@ -20,6 +20,7 @@ import {
   createOrderSchema,
   listOrdersSchema,
   orderParamsSchema,
+  addItemSchema,
 } from "./schemas/orderSchema.ts";
 
 import { UserController } from "./controllers/UserController.ts";
@@ -106,6 +107,13 @@ router.get(
   isAuthenticated,
   validateSchema(orderParamsSchema),
   orderController.show,
+);
+
+router.post(
+  "/orders/:order_id/items",
+  isAuthenticated,
+  validateSchema(addItemSchema),
+  orderController.addItem,
 );
 
 export { router };
