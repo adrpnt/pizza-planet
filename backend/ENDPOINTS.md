@@ -30,6 +30,6 @@
 - [x] DELETE /orders/:order_id/items/:item_id - Remover item do pedido
 - [x] GET /orders - Listar todos os pedidos (com filtro opcional por draft)
 - [x] GET /orders/:order_id - Obter detalhes de um pedido específico
-- [ ] PUT /orders/send - Enviar pedido para produção
+- [x] PATCH /orders/:order_id/send - Enviar pedido para produção
 - [ ] PUT /orders/finish - Finalizar pedido
 - [ ] DELETE /orders - Deletar pedido

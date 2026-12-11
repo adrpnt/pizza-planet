@@ -132,6 +132,26 @@ class Order {
     return item;
   }
 
+  async send(orderId: string) {
+    await this.findDraftOrder(orderId);
+
+    const itemsCount = await prismaClient.item.count({
+      where: { order_id: orderId },
+    });
+
+    if (itemsCount === 0) {
+      throw new AppError("Order has no items", 400);
+    }
+
+    const order = await prismaClient.order.update({
+      where: { id: orderId },
+      data: { draft: false },
+      select: orderSelect,
+    });
+
+    return order;
+  }
+
   private async findDraftOrder(orderId: string) {
     const order = await prismaClient.order.findUnique({
       where: { id: orderId },

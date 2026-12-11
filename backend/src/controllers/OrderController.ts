@@ -49,6 +49,15 @@ class OrderController {
 
     res.json({ message: "Item removed from order", data: item });
   }
+
+  async send(req: Request, res: Response) {
+    const order_id = req.params.order_id as string;
+
+    const orderModel = new Order();
+    const order = await orderModel.send(order_id);
+
+    res.json({ message: "Order sent", data: order });
+  }
 }
 
 export { OrderController };

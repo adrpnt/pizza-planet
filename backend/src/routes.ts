@@ -124,4 +124,11 @@ router.delete(
   orderController.removeItem,
 );
 
+router.patch(
+  "/orders/:order_id/send",
+  isAuthenticated,
+  validateSchema(orderParamsSchema),
+  orderController.send,
+);
+
 export { router };
