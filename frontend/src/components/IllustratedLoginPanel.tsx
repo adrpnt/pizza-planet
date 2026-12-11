@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 interface Star {
   top: number;
   left: number;
@@ -9,25 +7,41 @@ interface Star {
 }
 
 const STAR_COUNT = 100;
+const STAR_SEED = 42;
 
-function generateStars(count: number): Star[] {
+// Seeded PRNG (mulberry32) so the server and the client render the same
+// starfield; Math.random() would cause a hydration mismatch.
+function createRandom(seed: number): () => number {
+  let state = seed;
+
+  return () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function generateStars(count: number, seed: number): Star[] {
+  const random = createRandom(seed);
+
   return Array.from({ length: count }, () => ({
-    top: Math.random() * 100,
-    left: Math.random() * 100,
-    size: Math.random() < 0.15 ? 2.4 : 1.2,
-    delay: Math.random() * 6,
-    duration: 3 + Math.random() * 4,
+    top: random() * 100,
+    left: random() * 100,
+    size: random() < 0.15 ? 2.4 : 1.2,
+    delay: random() * 6,
+    duration: 3 + random() * 4,
   }));
 }
 
-export function IllustratedLoginPanel() {
-  const [stars] = useState<Star[]>(() => generateStars(STAR_COUNT));
+const STARS = generateStars(STAR_COUNT, STAR_SEED);
 
+export function IllustratedLoginPanel() {
   return (
     <div className="relative hidden lg:flex lg:w-[46%] overflow-hidden bg-[#070B18] border-r border-white/5">
       {/* starfield */}
       <div className="absolute inset-0" aria-hidden="true">
-        {stars.map((s, i) => (
+        {STARS.map((s, i) => (
           <span
             key={i}
             className="ppl-star absolute rounded-full bg-white"

@@ -1,75 +1,50 @@
-# React + TypeScript + Vite
+# Pizza Planet (Frontend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Interface web do Pizza Planet. Consome a API do backend (`/backend`), que roda por padrão na porta `3333`.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Framework:** Next.js `v16` com App Router e Turbopack.
+- **UI:** React `v19`.
+- **Linguagem:** TypeScript (`strict`).
+- **Estilo:** Tailwind CSS `v4`, carregado pelo loader `@tailwindcss/turbopack` (configurado em `next.config.ts`, sem `tailwind.config`).
+- **Fontes:** `next/font/google` (Space Grotesk, Inter e JetBrains Mono), expostas como variáveis CSS no layout raiz.
+- **Lint:** ESLint `v10` com `eslint-config-next` (`core-web-vitals` + `typescript`).
 
-## React Compiler
+## Pré-requisitos
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Node.js `>= 20.9`.
 
-## Expanding the ESLint configuration
+## Scripts
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+npm install      # instala as dependências
+npm run dev      # servidor de desenvolvimento em http://localhost:3000
+npm run build    # build de produção
+npm run start    # serve o build de produção
+npm run lint     # roda o ESLint
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Estrutura
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```text
+src/
+├── app/                      # rotas (App Router): cada pasta é um segmento de URL
+│   ├── layout.tsx            # layout raiz: <html>, fontes, metadata e CSS global
+│   ├── page.tsx              # /
+│   ├── login/
+│   │   └── page.tsx          # /login
+│   ├── globals.css           # import do Tailwind
+│   └── animations.css        # classes utilitárias ppl-* (fontes e animações)
+└── components/               # componentes reutilizáveis
+    ├── LoginForm.tsx         # formulário de login (client component)
+    └── IllustratedLoginPanel.tsx
+public/                       # arquivos estáticos servidos na raiz (favicon etc.)
 ```
+
+## Convenções
+
+- Componentes são Server Components por padrão. Use `"use client"` apenas quando o componente precisar de estado, efeitos ou eventos do navegador.
+- Evite valores não determinísticos (`Math.random()`, `Date.now()`) durante a renderização: o HTML gerado no servidor precisa ser igual ao primeiro render do cliente, senão ocorre erro de hidratação.
+- Variáveis de ambiente expostas ao navegador precisam do prefixo `NEXT_PUBLIC_`.
+- A geração automática de `AGENTS.md` pelo `next dev` está desligada em `next.config.ts` (`agentRules` e `experimental.agentUpgrade`).
