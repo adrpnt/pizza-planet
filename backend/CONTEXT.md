@@ -1,6 +1,6 @@
 # Pizza Planet — Documento de Contexto do Projeto (Backend)
 
-> Documento vivo de especificação técnica do backend. Última atualização: 2026-12-10.
+> Documento vivo de especificação técnica do backend. Última atualização: 2026-12-11.
 
 Sistema de gerenciamento para pizzaria (cadastro de usuários/staff, categorias, produtos e pedidos de mesa). Este documento cobre **apenas o backend** (`/backend`). O repositório também contém `/frontend`, fora do escopo deste documento.
 
@@ -351,18 +351,25 @@ Formato de resposta de sucesso (padrão atual):
 
 ### 6.1 Implementados
 
-| Método   | Rota                    | Auth           | Middlewares (ordem)                                                                              | Descrição                                                                                                                                                                                                |
-| -------- | ----------------------- | -------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `POST`   | `/users`                | 🔓 Pública     | `validateSchema(createUserSchema)`                                                               | Cria usuário (role `STAFF` por padrão). Retorna `{ id, name, email, role, createdAt }`.                                                                                                                  |
-| `POST`   | `/session`              | 🔓 Pública     | `sessionRateLimiter` → `validateSchema(authUserSchema)`                                          | Login. Retorna `{ id, name, email, role, token }` (JWT válido por 30 dias).                                                                                                                              |
-| `GET`    | `/me`                   | 🔒 JWT         | `isAuthenticated`                                                                                | Dados do usuário autenticado (`{ id, name, email, role, createdAt }`).                                                                                                                                   |
-| `GET`    | `/categories`           | 🔒 JWT         | `isAuthenticated`                                                                                | Lista todas as categorias, ordenadas por `name` (asc). Retorna `[{ id, name, createdAt }]`.                                                                                                              |
-| `POST`   | `/categories`           | 🔒 JWT + ADMIN | `isAuthenticated` → `isAdmin` → `validateSchema(createCategorySchema)`                           | Cria categoria. Valida duplicidade de nome. Retorna `{ id, name, createdAt }`.                                                                                                                           |
-| `GET`    | `/products`             | 🔒 JWT         | `isAuthenticated` → `validateSchema(listProductsSchema)`                                         | Lista todos os produtos por padrão; filtra por `disabled` apenas se a query `?disabled=true\|false` for enviada. Retorna `[{ id, name, price, description, banner, disabled, category_id, createdAt }]`. |
-| `POST`   | `/products`             | 🔒 JWT + ADMIN | `isAuthenticated` → `isAdmin` → `upload.single("image")` → `validateSchema(createProductSchema)` | Cria produto com upload de imagem (Cloudinary). Retorna `{ id, name, price, description, banner, category_id, createdAt }`.                                                                              |
-| `DELETE` | `/products/:product_id` | 🔒 JWT + ADMIN | `isAuthenticated` → `isAdmin` → `validateSchema(disableProductSchema)`                           | **Soft delete**: não remove o registro, apenas atualiza `disabled` para `true`. Retorna `{ id, name, price, description, banner, disabled, category_id, createdAt }`.                                    |
-| `GET`    | `/category/products`    | 🔒 JWT         | `isAuthenticated` → `validateSchema(listProductsByCategorySchema)`                               | Lista todos os produtos de uma categoria (query param obrigatório `?category_id=`). Retorna `[{ id, name, price, description, banner, disabled, category_id, createdAt }]`.                              |
-| `POST`   | `/order`                | 🔒 JWT         | `isAuthenticated` → `validateSchema(createOrderSchema)`                                          | Cria pedido de mesa (nasce como rascunho: `draft = true`, `status = false`). Retorna `{ id, table, name, status, draft, createdAt }`.                                                                    |
+| Método   | Rota                                | Auth           | Middlewares (ordem)                                                                              | Descrição                                                                                                                                                                                                |
+| -------- | ----------------------------------- | -------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST`   | `/users`                            | 🔓 Pública     | `validateSchema(createUserSchema)`                                                               | Cria usuário (role `STAFF` por padrão). Retorna `{ id, name, email, role, createdAt }`.                                                                                                                  |
+| `POST`   | `/session`                          | 🔓 Pública     | `sessionRateLimiter` → `validateSchema(authUserSchema)`                                          | Login. Retorna `{ id, name, email, role, token }` (JWT válido por 30 dias).                                                                                                                              |
+| `GET`    | `/me`                               | 🔒 JWT         | `isAuthenticated`                                                                                | Dados do usuário autenticado (`{ id, name, email, role, createdAt }`).                                                                                                                                   |
+| `GET`    | `/categories`                       | 🔒 JWT         | `isAuthenticated`                                                                                | Lista todas as categorias, ordenadas por `name` (asc). Retorna `[{ id, name, createdAt }]`.                                                                                                              |
+| `POST`   | `/categories`                       | 🔒 JWT + ADMIN | `isAuthenticated` → `isAdmin` → `validateSchema(createCategorySchema)`                           | Cria categoria. Valida duplicidade de nome. Retorna `{ id, name, createdAt }`.                                                                                                                           |
+| `GET`    | `/products`                         | 🔒 JWT         | `isAuthenticated` → `validateSchema(listProductsSchema)`                                         | Lista todos os produtos por padrão; filtra por `disabled` apenas se a query `?disabled=true\|false` for enviada. Retorna `[{ id, name, price, description, banner, disabled, category_id, createdAt }]`. |
+| `POST`   | `/products`                         | 🔒 JWT + ADMIN | `isAuthenticated` → `isAdmin` → `upload.single("image")` → `validateSchema(createProductSchema)` | Cria produto com upload de imagem (Cloudinary). Retorna `{ id, name, price, description, banner, category_id, createdAt }`.                                                                              |
+| `DELETE` | `/products/:product_id`             | 🔒 JWT + ADMIN | `isAuthenticated` → `isAdmin` → `validateSchema(disableProductSchema)`                           | **Soft delete**: não remove o registro, apenas atualiza `disabled` para `true`. Retorna `{ id, name, price, description, banner, disabled, category_id, createdAt }`.                                    |
+| `GET`    | `/categories/:category_id/products` | 🔒 JWT         | `isAuthenticated` → `validateSchema(listProductsByCategorySchema)`                               | Lista todos os produtos de uma categoria (`category_id` como parâmetro de rota). Retorna `[{ id, name, price, description, banner, disabled, category_id, createdAt }]`.                                 |
+| `POST`   | `/orders`                           | 🔒 JWT         | `isAuthenticated` → `validateSchema(createOrderSchema)`                                          | Cria pedido de mesa (nasce como rascunho: `draft = true`, `status = false`). Retorna `{ id, table, name, status, draft, createdAt }`.                                                                    |
+| `GET`    | `/orders`                           | 🔒 JWT         | `isAuthenticated` → `validateSchema(listOrdersSchema)`                                           | Lista pedidos com itens e produtos. Filtra por `draft` (padrão: `false`, ou seja, pedidos já enviados).                                                                                                  |
+| `GET`    | `/orders/:order_id`                 | 🔒 JWT         | `isAuthenticated` → `validateSchema(orderParamsSchema)`                                          | Detalhes de um pedido, com itens e produtos.                                                                                                                                                             |
+| `POST`   | `/orders/:order_id/items`           | 🔒 JWT         | `isAuthenticated` → `validateSchema(addItemSchema)`                                              | Adiciona item a um pedido em rascunho. Produto repetido soma a quantidade no item existente.                                                                                                             |
+| `DELETE` | `/orders/:order_id/items/:item_id`  | 🔒 JWT         | `isAuthenticated` → `validateSchema(removeItemSchema)`                                           | Remove um item de um pedido em rascunho.                                                                                                                                                                 |
+| `PATCH`  | `/orders/:order_id/send`            | 🔒 JWT         | `isAuthenticated` → `validateSchema(orderParamsSchema)`                                          | Envia o pedido para a cozinha (`draft = false`). Exige rascunho com pelo menos 1 item.                                                                                                                   |
+| `PATCH`  | `/orders/:order_id/finish`          | 🔒 JWT         | `isAuthenticated` → `validateSchema(orderParamsSchema)`                                          | Finaliza o pedido (`status = true`). Exige pedido já enviado e ainda pendente.                                                                                                                           |
+| `DELETE` | `/orders/:order_id`                 | 🔒 JWT         | `isAuthenticated` → `validateSchema(orderParamsSchema)`                                          | Deleta um pedido em rascunho (itens removidos em cascata).                                                                                                                                               |
 
 #### Detalhes por endpoint
 
@@ -419,15 +426,15 @@ Formato de resposta de sucesso (padrão atual):
 - **Não deleta o registro** — é um soft delete: `Product.disable` confere se o produto existe e, em caso positivo, atualiza apenas `disabled` para `true` (`prismaClient.product.update`). O registro (e seu histórico em `items`) permanece no banco.
 - Erros: `401`, `403 Access denied` (não-admin), `404 Product not exists`, `400` (validação de schema, ex.: `product_id` ausente).
 
-**`GET /category/products`**
+**`GET /categories/:category_id/products`**
 
 - Header: `Authorization: Bearer <token>` (qualquer usuário autenticado — `STAFF` ou `ADMIN`).
-- Query: `?category_id=<uuid>` (obrigatório).
+- Params: `category_id` (uuid da categoria).
 - `Product.listByCategory` confere se a categoria existe (`prismaClient.category.findUnique`) antes de listar; não filtra por `disabled` — retorna todos os produtos da categoria, habilitados ou não.
 - Retorna array (possivelmente vazio) de `{ id, name, price, description, banner, disabled, category_id, createdAt }`, ordenado por `name` (asc).
 - Erros: `401 Token not provided`, `401 Invalid token`, `400` (`category_id` ausente/inválido no schema), `404 Category does not exist`.
 
-**`POST /order`**
+**`POST /orders`**
 
 - Header: `Authorization: Bearer <token>` (qualquer usuário autenticado, `STAFF` ou `ADMIN`).
 - Body (JSON): `{ table, name }`. `table` é o número da mesa (inteiro > 0) e `name` o nome do cliente.
@@ -435,17 +442,61 @@ Formato de resposta de sucesso (padrão atual):
 - Retorna `{ id, table, name, status, draft, createdAt }`.
 - Erros: `401 Token not provided`, `401 Invalid token`, `400` (validação de schema: `table` ausente/não inteiro/≤ 0, `name` ausente/vazio).
 
-### 6.2 Planejados (ver `ENDPOINTS.md` — ainda não implementados)
+**`GET /orders`**
 
-### Pedidos
+- Header: `Authorization: Bearer <token>` (qualquer usuário autenticado).
+- Query: `?draft=true|false` (opcional). Sem o query param, lista os pedidos **enviados** (`draft = false`).
+- Retorna array de `{ id, table, name, status, draft, createdAt, items: [{ id, amount, product: { id, name, description, price, banner } }] }`, ordenado por `createdAt` (desc).
+- Erros: `401`, `400` (`draft` com valor diferente de `"true"`/`"false"`).
 
-- `POST /orders/add` — adicionar item ao pedido
-- `DELETE /orders/remove` — remover item do pedido
-- `GET /orders` — listar pedidos (filtro opcional por `draft`)
-- `GET /orders/detail` — detalhes de um pedido
-- `PUT /orders/send` — enviar pedido para produção
-- `PUT /orders/finish` — finalizar pedido
-- `DELETE /orders` — deletar pedido
+#### Ciclo de vida do pedido
+
+```text
+POST /orders            → rascunho  (draft = true,  status = false)
+  POST   .../items          ┐
+  DELETE .../items/:item_id ├ só enquanto for rascunho
+  DELETE /orders/:order_id  ┘
+PATCH .../send          → enviado   (draft = false, status = false)  exige ao menos 1 item
+PATCH .../finish        → pronto    (draft = false, status = true)
+```
+
+Todos os endpoints abaixo recebem os IDs como parâmetros de rota (mesmo padrão de `DELETE /products/:product_id`), exigem `Authorization: Bearer <token>` (`STAFF` ou `ADMIN`) e retornam `401` sem token ou com token inválido. Os modelos de resposta usam o mesmo `select` de `GET /orders`.
+
+**`GET /orders/:order_id`**
+
+- Retorna `{ id, table, name, status, draft, createdAt, items: [...] }`, com os itens ordenados por `createdAt` (asc).
+- Erros: `404 Order not exists`.
+
+**`POST /orders/:order_id/items`**
+
+- Body (JSON): `{ product_id, amount }`. `amount` é inteiro > 0.
+- Se o produto já está no pedido, soma `amount` ao item existente (`increment`) em vez de criar outra linha em `items`.
+- Retorna o item: `{ id, amount, product: { id, name, description, price, banner } }`.
+- Erros: `404 Order not exists`, `400 Order already sent`, `404 Product not exists`, `400 Product is disabled`, `400` (validação de schema).
+
+**`DELETE /orders/:order_id/items/:item_id`**
+
+- Remove o item inteiro (independente de `amount`). O item precisa pertencer ao pedido informado.
+- Retorna o item removido.
+- Erros: `404 Order not exists`, `400 Order already sent`, `404 Item not exists`.
+
+**`PATCH /orders/:order_id/send`**
+
+- Atualiza `draft` para `false`.
+- Retorna `{ id, table, name, status, draft, createdAt }`.
+- Erros: `404 Order not exists`, `400 Order already sent`, `400 Order has no items`.
+
+**`PATCH /orders/:order_id/finish`**
+
+- Atualiza `status` para `true`.
+- Retorna `{ id, table, name, status, draft, createdAt }`.
+- Erros: `404 Order not exists`, `400 Order has not been sent yet`, `400 Order already finished`.
+
+**`DELETE /orders/:order_id`**
+
+- Remove o pedido do banco (hard delete); os itens saem junto pelo `onDelete: Cascade`.
+- Retorna o pedido removido `{ id, table, name, status, draft, createdAt }`.
+- Erros: `404 Order not exists`, `400 Order already sent` (pedido enviado não pode ser deletado).
 
 ---
 
@@ -485,7 +536,7 @@ Formato de resposta de sucesso (padrão atual):
 
 - Factory que recebe um `ZodType` e retorna um middleware.
 - Executa `schema.parseAsync({ body, query, params })`.
-- Em `ZodError`: `400` com `{ error: "Validation error", details: [{ message }] }`.
+- Em `ZodError`: `400` com `{ error: "Validation error", details: [{ field, message }] }`, em que `field` é o caminho do erro (ex.: `body.amount`, `params.order_id`).
 - Outros erros: `500 { error: "Internal server error" }`.
 - **Observação:** os schemas envelopam os campos em `{ body: {...} }`, então a validação cobre `req.body`; `query`/`params` passam livres se o schema não os declarar.
 
@@ -559,15 +610,15 @@ Todos os schemas seguem o formato `z.object({ body: z.object({ ... }) })` para c
 | -------------- | -------- | ------------------------------------------------------- |
 | `product_id`   | `string` | "The product_id param is required and must be a string" |
 
-**`listProductsByCategorySchema`** (`GET /category/products`)
+**`listProductsByCategorySchema`** (`GET /categories/:category_id/products`)
 
-| Campo (query) | Regras   | Mensagem                                                       |
-| ------------- | -------- | -------------------------------------------------------------- |
-| `category_id` | `string` | "The category_id query param is required and must be a string" |
+| Campo (params) | Regras   | Mensagem                                                 |
+| -------------- | -------- | -------------------------------------------------------- |
+| `category_id`  | `string` | "The category_id param is required and must be a string" |
 
 ### 8.4 `src/schemas/orderSchema.ts`
 
-**`createOrderSchema`** (`POST /order`)
+**`createOrderSchema`** (`POST /orders`)
 
 | Campo   | Regras                  | Mensagem                                                                                        |
 | ------- | ----------------------- | ----------------------------------------------------------------------------------------------- |
@@ -575,6 +626,33 @@ Todos os schemas seguem o formato `z.object({ body: z.object({ ... }) })` para c
 | `name`  | `string`, `min(1)`      | "The name field is required and must be a string" / "The name field must not be empty"          |
 
 > `table` chega como número no JSON (não é multipart), então é validado direto como inteiro, sem conversão no controller. `name` é opcional no banco (`String?`), mas obrigatório na criação via API.
+
+**`listOrdersSchema`** (`GET /orders`)
+
+| Campo (query) | Regras                              | Mensagem                                          |
+| ------------- | ----------------------------------- | ------------------------------------------------- |
+| `draft`       | `enum(["true", "false"])`, opcional | "The draft query param must be 'true' or 'false'" |
+
+**`orderParamsSchema`** (`GET /orders/:order_id`, `PATCH .../send`, `PATCH .../finish`, `DELETE /orders/:order_id`)
+
+| Campo (params) | Regras   | Mensagem                                              |
+| -------------- | -------- | ----------------------------------------------------- |
+| `order_id`     | `string` | "The order_id param is required and must be a string" |
+
+**`addItemSchema`** (`POST /orders/:order_id/items`)
+
+| Campo               | Regras                  | Mensagem                                                                                           |
+| ------------------- | ----------------------- | -------------------------------------------------------------------------------------------------- |
+| `order_id` (params) | `string`                | "The order_id param is required and must be a string"                                              |
+| `product_id`        | `string`, `min(1)`      | "The product_id field is required and must be a string" / "The product_id field must not be empty" |
+| `amount`            | `z.int()`, `positive()` | "The amount field is required and must be an integer" / "The amount field must be greater than 0"  |
+
+**`removeItemSchema`** (`DELETE /orders/:order_id/items/:item_id`)
+
+| Campo (params) | Regras   | Mensagem                                              |
+| -------------- | -------- | ----------------------------------------------------- |
+| `order_id`     | `string` | "The order_id param is required and must be a string" |
+| `item_id`      | `string` | "The item_id param is required and must be a string"  |
 
 ---
 
@@ -631,8 +709,8 @@ Pré-requisitos: Node `>=24` (para `--experimental-strip-types`), PostgreSQL rod
 - ✅ Infra: TS+ESM sem build, Prisma v7 + adapter-pg, ESLint/Prettier, error handling central.
 - ✅ Auth completa (registro, login, `/me`, middleware admin).
 - ✅ Categoria: criação (`POST /categories`) e listagem (`GET /categories`).
-- ✅ Produto: criação com upload de imagem (`POST /products`), listagem com filtro por `disabled` (`GET /products`), listagem por categoria (`GET /category/products`) e desativação/soft delete (`DELETE /products/:product_id`).
-- ✅ Pedido: criação (`POST /order`).
-- ⏳ Falta: detalhe de produto individual; restante do fluxo de pedidos e itens.
+- ✅ Produto: criação com upload de imagem (`POST /products`), listagem com filtro por `disabled` (`GET /products`), listagem por categoria (`GET /categories/:category_id/products`) e desativação/soft delete (`DELETE /products/:product_id`).
+- ✅ Pedido: fluxo completo (criação, listagem, detalhe, adicionar/remover item, enviar, finalizar e deletar rascunho).
+- ⏳ Falta: detalhe de produto individual.
 - ⏳ Sem camada de testes (`npm test` é placeholder).
 - ⏳ Controllers instanciam Models a cada método (`new User()` / `new Category()`) — candidato a refatoração para injeção/instância única.
