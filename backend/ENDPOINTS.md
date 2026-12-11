@@ -20,7 +20,7 @@
 
 - [x] POST /products - Criar produto com imagem **(requer ADMIN)**
 - [x] DELETE /products/:product_id - Desabilitar produto (soft delete: `disabled = true`) **(requer ADMIN)**
-- [x] GET /category/products - Listar produtos por categoria
+- [x] GET /categories/:category_id/products - Listar produtos por categoria
 - [x] GET /products - Listar produtos cadastrados
 
 ### **📋 Pedidos**

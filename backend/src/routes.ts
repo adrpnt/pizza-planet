@@ -60,7 +60,7 @@ router.get(
 );
 
 router.get(
-  "/category/products",
+  "/categories/:category_id/products",
   isAuthenticated,
   validateSchema(listProductsByCategorySchema),
   productController.indexByCategory,

@@ -42,9 +42,9 @@ const disableProductSchema = z.object({
 });
 
 const listProductsByCategorySchema = z.object({
-  query: z.object({
+  params: z.object({
     category_id: z.string({
-      message: "The category_id query param is required and must be a string",
+      message: "The category_id param is required and must be a string",
     }),
   }),
 });
