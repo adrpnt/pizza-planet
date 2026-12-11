@@ -1,6 +1,8 @@
+"use client";
+
 import { useState, type SubmitEvent } from "react";
 
-import { IllustratedLoginPanel } from "../../components/IllustratedLoginPanel";
+import { IllustratedLoginPanel } from "./IllustratedLoginPanel";
 
 interface LoginFormData {
   email: string;
@@ -8,14 +10,14 @@ interface LoginFormData {
   remember: boolean;
 }
 
-interface LoginProps {
+interface LoginFormProps {
   onSubmit?: (data: LoginFormData) => void | Promise<void>;
   onGoogleSignIn?: () => void;
   onCreateAccount?: () => void;
   onForgotPassword?: () => void;
 }
 
-export function Login({ onSubmit, onForgotPassword }: LoginProps) {
+export function LoginForm({ onSubmit, onForgotPassword }: LoginFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
