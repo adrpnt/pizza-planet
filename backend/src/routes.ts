@@ -131,4 +131,11 @@ router.patch(
   orderController.send,
 );
 
+router.patch(
+  "/orders/:order_id/finish",
+  isAuthenticated,
+  validateSchema(orderParamsSchema),
+  orderController.finish,
+);
+
 export { router };

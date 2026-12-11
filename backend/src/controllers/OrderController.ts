@@ -58,6 +58,15 @@ class OrderController {
 
     res.json({ message: "Order sent", data: order });
   }
+
+  async finish(req: Request, res: Response) {
+    const order_id = req.params.order_id as string;
+
+    const orderModel = new Order();
+    const order = await orderModel.finish(order_id);
+
+    res.json({ message: "Order finished", data: order });
+  }
 }
 
 export { OrderController };

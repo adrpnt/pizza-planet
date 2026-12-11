@@ -152,6 +152,32 @@ class Order {
     return order;
   }
 
+  async finish(orderId: string) {
+    const orderExists = await prismaClient.order.findUnique({
+      where: { id: orderId },
+    });
+
+    if (!orderExists) {
+      throw new AppError("Order not exists", 404);
+    }
+
+    if (orderExists.draft) {
+      throw new AppError("Order has not been sent yet", 400);
+    }
+
+    if (orderExists.status) {
+      throw new AppError("Order already finished", 400);
+    }
+
+    const order = await prismaClient.order.update({
+      where: { id: orderId },
+      data: { status: true },
+      select: orderSelect,
+    });
+
+    return order;
+  }
+
   private async findDraftOrder(orderId: string) {
     const order = await prismaClient.order.findUnique({
       where: { id: orderId },

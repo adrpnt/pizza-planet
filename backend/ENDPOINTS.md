@@ -31,5 +31,5 @@
 - [x] GET /orders - Listar todos os pedidos (com filtro opcional por draft)
 - [x] GET /orders/:order_id - Obter detalhes de um pedido específico
 - [x] PATCH /orders/:order_id/send - Enviar pedido para produção
-- [ ] PUT /orders/finish - Finalizar pedido
+- [x] PATCH /orders/:order_id/finish - Finalizar pedido
 - [ ] DELETE /orders - Deletar pedido
