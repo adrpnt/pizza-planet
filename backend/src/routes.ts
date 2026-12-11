@@ -21,6 +21,7 @@ import {
   listOrdersSchema,
   orderParamsSchema,
   addItemSchema,
+  removeItemSchema,
 } from "./schemas/orderSchema.ts";
 
 import { UserController } from "./controllers/UserController.ts";
@@ -114,6 +115,13 @@ router.post(
   isAuthenticated,
   validateSchema(addItemSchema),
   orderController.addItem,
+);
+
+router.delete(
+  "/orders/:order_id/items/:item_id",
+  isAuthenticated,
+  validateSchema(removeItemSchema),
+  orderController.removeItem,
 );
 
 export { router };

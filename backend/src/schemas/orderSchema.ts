@@ -47,9 +47,19 @@ const addItemSchema = z.object({
   }),
 });
 
+const removeItemSchema = z.object({
+  params: z.object({
+    order_id: orderIdParam,
+    item_id: z.string({
+      message: "The item_id param is required and must be a string",
+    }),
+  }),
+});
+
 export {
   createOrderSchema,
   listOrdersSchema,
   orderParamsSchema,
   addItemSchema,
+  removeItemSchema,
 };

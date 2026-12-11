@@ -6,6 +6,7 @@ import {
   type OrderType,
   type OrderListType,
   type OrderAddItemType,
+  type OrderRemoveItemType,
 } from "../types/OrderType.ts";
 
 const orderSelect = {
@@ -106,6 +107,25 @@ class Order {
 
     const item = await prismaClient.item.create({
       data: { order_id, product_id, amount },
+      select: itemSelect,
+    });
+
+    return item;
+  }
+
+  async removeItem({ order_id, item_id }: OrderRemoveItemType) {
+    await this.findDraftOrder(order_id);
+
+    const itemExists = await prismaClient.item.findFirst({
+      where: { id: item_id, order_id },
+    });
+
+    if (!itemExists) {
+      throw new AppError("Item not exists", 404);
+    }
+
+    const item = await prismaClient.item.delete({
+      where: { id: item_id },
       select: itemSelect,
     });
 

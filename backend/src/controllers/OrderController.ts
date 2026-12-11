@@ -39,6 +39,16 @@ class OrderController {
 
     res.json({ message: "Item added to order", data: item });
   }
+
+  async removeItem(req: Request, res: Response) {
+    const order_id = req.params.order_id as string;
+    const item_id = req.params.item_id as string;
+
+    const orderModel = new Order();
+    const item = await orderModel.removeItem({ order_id, item_id });
+
+    res.json({ message: "Item removed from order", data: item });
+  }
 }
 
 export { OrderController };
