@@ -32,4 +32,4 @@
 - [x] GET /orders/:order_id - Obter detalhes de um pedido específico
 - [x] PATCH /orders/:order_id/send - Enviar pedido para produção
 - [x] PATCH /orders/:order_id/finish - Finalizar pedido
-- [ ] DELETE /orders - Deletar pedido
+- [x] DELETE /orders/:order_id - Deletar pedido

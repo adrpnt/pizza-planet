@@ -178,6 +178,17 @@ class Order {
     return order;
   }
 
+  async delete(orderId: string) {
+    await this.findDraftOrder(orderId);
+
+    const order = await prismaClient.order.delete({
+      where: { id: orderId },
+      select: orderSelect,
+    });
+
+    return order;
+  }
+
   private async findDraftOrder(orderId: string) {
     const order = await prismaClient.order.findUnique({
       where: { id: orderId },

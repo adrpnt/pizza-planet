@@ -67,6 +67,15 @@ class OrderController {
 
     res.json({ message: "Order finished", data: order });
   }
+
+  async destroy(req: Request, res: Response) {
+    const order_id = req.params.order_id as string;
+
+    const orderModel = new Order();
+    const order = await orderModel.delete(order_id);
+
+    res.json({ message: "Order deleted", data: order });
+  }
 }
 
 export { OrderController };

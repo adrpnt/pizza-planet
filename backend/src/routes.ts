@@ -138,4 +138,11 @@ router.patch(
   orderController.finish,
 );
 
+router.delete(
+  "/orders/:order_id",
+  isAuthenticated,
+  validateSchema(orderParamsSchema),
+  orderController.destroy,
+);
+
 export { router };
