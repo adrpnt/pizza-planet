@@ -17,7 +17,7 @@ const validateSchema =
         return res.status(400).json({
           error: "Validation error",
           details: error.issues.map((issue) => ({
-            // field: issue.path.slice(1).join("."),
+            field: issue.path.join("."),
             message: issue.message,
           })),
         });
