@@ -14,11 +14,10 @@ const createOrderSchema = z.object({
 const listOrdersSchema = z.object({
   query: z.object({
     draft: z
-      .string()
-      .optional()
-      .refine((value) => value === "true" || value === "false", {
-        message: "The draft field must be either 'true' or 'false'",
-      }),
+      .enum(["true", "false"], {
+        message: "The draft query param must be 'true' or 'false'",
+      })
+      .optional(),
   }),
 });
 
